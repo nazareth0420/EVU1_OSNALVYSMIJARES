@@ -2,31 +2,47 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected $table = 'users';
+
+    protected $fillable = [
+        'nombre',
+        'correo',
+        'clave',
+    ];
+
+    protected $hidden = [
+        'clave',
+        'remember_token',
+    ];
+
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
+     * Indica a Laravel cuál es el campo utilizado como contraseña.
      */
+    public function getAuthPasswordName()
+    {
+        return 'clave';
+    }
+
+    /**
+     * Relación: un usuario puede tener muchos proyectos.
+     */
+    public function proyectos()
+    {
+        return $this->hasMany(Proyecto::class, 'created_by');
+    }
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
         ];
     }
 }

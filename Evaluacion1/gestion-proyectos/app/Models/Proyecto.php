@@ -13,6 +13,12 @@ class Proyecto extends Model
         'fecha_inicio',
         'estado',
         'responsable',
-        'monto'
+        'monto',
+        'created_by'
     ];
+
+    public function usuario()
+    {
+        return $this->belongsTo(Usuario::class, 'created_by');
+    }
 }

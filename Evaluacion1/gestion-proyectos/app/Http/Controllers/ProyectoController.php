@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Proyecto;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ProyectoController extends Controller
 {
     public function index()
     {
         $proyectos = Proyecto::orderBy('id', 'asc')->get();
+
         return view('proyectos.index', compact('proyectos'));
     }
 
@@ -20,7 +22,7 @@ class ProyectoController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $datos = $request->validate([
             'nombre' => 'required|string|max:255',
             'fecha_inicio' => 'required|date',
             'estado' => 'required|string|max:100',
@@ -28,7 +30,10 @@ class ProyectoController extends Controller
             'monto' => 'required|numeric|min:0'
         ]);
 
-        Proyecto::create($request->all());
+        // Guardar automáticamente el ID del usuario autenticado
+        $datos['created_by'] = Auth::id();
+
+        Proyecto::create($datos);
 
         return redirect()->route('proyectos.index')
             ->with('success', 'Proyecto creado correctamente.');
@@ -37,18 +42,20 @@ class ProyectoController extends Controller
     public function show(string $id)
     {
         $proyecto = Proyecto::findOrFail($id);
+
         return view('proyectos.show', compact('proyecto'));
     }
 
     public function edit(string $id)
     {
         $proyecto = Proyecto::findOrFail($id);
+
         return view('proyectos.edit', compact('proyecto'));
     }
 
     public function update(Request $request, string $id)
     {
-        $request->validate([
+        $datos = $request->validate([
             'nombre' => 'required|string|max:255',
             'fecha_inicio' => 'required|date',
             'estado' => 'required|string|max:100',
@@ -57,7 +64,8 @@ class ProyectoController extends Controller
         ]);
 
         $proyecto = Proyecto::findOrFail($id);
-        $proyecto->update($request->all());
+
+        $proyecto->update($datos);
 
         return redirect()->route('proyectos.index')
             ->with('success', 'Proyecto actualizado correctamente.');
@@ -66,12 +74,14 @@ class ProyectoController extends Controller
     public function delete(string $id)
     {
         $proyecto = Proyecto::findOrFail($id);
+
         return view('proyectos.delete', compact('proyecto'));
     }
 
     public function destroy(string $id)
     {
         $proyecto = Proyecto::findOrFail($id);
+
         $proyecto->delete();
 
         return redirect()->route('proyectos.index')
